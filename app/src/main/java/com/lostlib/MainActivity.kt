@@ -1,60 +1,106 @@
 package com.lostlib
 
 import android.os.*
-
 import androidx.activity.*
 import androidx.activity.compose.*
+import androidx.core.view.WindowCompat
+import android.graphics.Color
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.unit.*
 
+import kotlinx.coroutines.flow.*
+
+import com.lostlib.data.repository.*
 import com.lostlib.domain.model.*
 import com.lostlib.ui.components.*
+import com.lostlib.ui.components.import.ImportMediaDialog
+
+import com.lostlib.data.provider.ProviderRegistry
+import com.lostlib.data.provider.anilist.AniListAnimeProvider
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val mediaRepository = RepositoryProvider
+            .getMediaRepository(this)
+
+        val providerRegistry = ProviderRegistry().apply {
+            register(AniListAnimeProvider())
+        }
+
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+
         setContent {
-            MaterialTheme {
-                Surface {
-                    val frieren = Media(
-                        kind = MediaKind.ANIME,
-                        name = "Sousou no Frieren",
-                        coverUrl = "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg",
-                        rating = 5
-                    )
+            MaterialTheme(
+                colorScheme = darkColorScheme()
+            ) {
 
-                    val bocchi = Media(
-                        kind = MediaKind.ANIME,
-                        name = "Bocchi the Rock!",
-                        coverUrl = "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx130003-HTDmeL4RGeJ4.png",
-                        rating = 4,
-                        alias = "Guitar Hero (Bocchi)"
-                    )
+                val mediaItems by produceState(
+                    initialValue = emptyList<Media>(),
+                    mediaRepository
+                ) {
+                    mediaRepository.getAll().collect {
+                        value = it
+                    }
+                }
 
-                    val mediaItems = listOf(frieren, bocchi)
+                var showImportDialog by remember {
+                    mutableStateOf(false)
+                }
 
-                    LazyColumn(
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .safeDrawingPadding()
-                            .padding(horizontal = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        item {
-                            Text(
-                                text = "Lost Lib",
-                                style = MaterialTheme.typography.headlineMedium
-                            )
-                        }
+                        LibraryHeader(
+                            onImportClick = {
+                                showImportDialog = true
+                            }
+                        )
 
-                        items(mediaItems) { media ->
-                            MediaCard(media = media)
+                        LazyColumn(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            items(mediaItems) { media ->
+                                MediaCard(media = media)
+                            }
                         }
+                    }
+
+                    if (showImportDialog) {
+                        ImportMediaDialog(
+                            providers = providerRegistry.getAll(),
+                            onDismiss = {
+                                showImportDialog = false
+                            },
+                            onImport = { media ->
+                                mediaRepository.insert(media)
+                            }
+                        )
                     }
                 }
             }

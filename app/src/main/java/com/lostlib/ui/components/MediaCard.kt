@@ -49,7 +49,7 @@ fun MediaCard(
             .background(Color.DarkGray)
     ) {
         AsyncImage(
-            model = media.coverUrl,
+            model = media.coverLargeUrl,
             contentDescription = media.name,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
