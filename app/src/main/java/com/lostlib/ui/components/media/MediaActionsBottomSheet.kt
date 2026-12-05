@@ -25,14 +25,18 @@ private enum class ExpandedSection {
 fun MediaActionsBottomSheet(
     media: Media,
     onDismiss: () -> Unit,
-    onUpdateStatus: (MediaStatus) -> Unit,
-    onUpdateRating: (Int?) -> Unit,
+    onSave: (Media) -> Unit,
     onDelete: () -> Unit
 ) {
+    var editedMedia by remember(media.id) {
+        mutableStateOf(media)
+    }
+
     var expandedSection by remember {
         mutableStateOf<ExpandedSection?>(null)
     }
 
+    val hasChanges = editedMedia != media
     val errorColor = MaterialTheme.colorScheme.error
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -82,14 +86,16 @@ fun MediaActionsBottomSheet(
                             )
                         },
                         supportingContent = {
-                            if (media.status == status) {
-                                Text("Current status")
+                            if (editedMedia.status == status) {
+                                Text("Selected")
                             }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                onUpdateStatus(status)
+                                editedMedia = editedMedia.copy(
+                                    status = status
+                                )
                             }
                     ) {
                         Text(status.displayName)
@@ -129,13 +135,16 @@ fun MediaActionsBottomSheet(
                     (1..5).forEach { rating ->
                         IconButton(
                             onClick = {
-                                onUpdateRating(rating)
+                                editedMedia = editedMedia.copy(
+                                    rating = rating
+                                )
                             }
                         ) {
+                            val currentRating = editedMedia.rating
+
                             Icon(
                                 imageVector = if (
-                                    media.rating != null &&
-                                    rating <= media.rating
+                                    currentRating != null && rating <= currentRating
                                 ) {
                                     Icons.Default.Star
                                 } else {
@@ -152,7 +161,9 @@ fun MediaActionsBottomSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            onUpdateRating(null)
+                            editedMedia = editedMedia.copy(
+                                rating = null
+                            )
                         }
                 ) {
                     Text("Remove rating")
@@ -177,6 +188,18 @@ fun MediaActionsBottomSheet(
                     }
             ) {
                 Text("Delete")
+            }
+
+            Button(
+                onClick = {
+                    onSave(editedMedia)
+                },
+                enabled = hasChanges,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            ) {
+                Text("Save")
             }
         }
     }
