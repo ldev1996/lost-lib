@@ -20,6 +20,10 @@ import coil3.compose.*
 
 import com.lostlib.domain.model.*
 
+private val CardCornerRadius = 12.dp
+private val BadgeInset = 4.dp
+private val BadgeCornerRadius = CardCornerRadius - BadgeInset
+
 private data class StatusStyle(
     val icon: androidx.compose.ui.graphics.vector.ImageVector,
     val color: Color,
@@ -28,10 +32,10 @@ private data class StatusStyle(
 
 private fun MediaStatus.toStyle(): StatusStyle =
     when (this) {
-        MediaStatus.PLANNED -> StatusStyle(Icons.Default.Schedule, Color(0xFF64B5F6), "Planned")
-        MediaStatus.IN_PROGRESS -> StatusStyle(Icons.Default.PlayCircle, Color(0xFFFFB74D), "In progress")
-        MediaStatus.COMPLETED -> StatusStyle(Icons.Default.CheckCircle, Color(0xFF81C784), "Completed")
-        MediaStatus.DROPPED -> StatusStyle(Icons.Default.Close, Color(0xFFE57373), "Dropped")
+        MediaStatus.PLANNED -> StatusStyle(Icons.Default.Schedule, Color.White, "Planned")
+        MediaStatus.IN_PROGRESS -> StatusStyle(Icons.Default.PlayCircle, Color(0xFF2196F3), "In progress")
+        MediaStatus.COMPLETED -> StatusStyle(Icons.Default.CheckCircle, Color(0xFF4CAF50), "Completed")
+        MediaStatus.DROPPED -> StatusStyle(Icons.Default.Close, Color(0xFFF44336), "Dropped")
     }
 
 @Composable
@@ -44,8 +48,9 @@ fun MediaCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .padding(top = 12.dp)
             .aspectRatio(2f / 3f)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(CardCornerRadius))
             .background(Color.DarkGray)
     ) {
         AsyncImage(
@@ -64,15 +69,6 @@ fun MediaCard(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                StatusBadge(statusStyle)
-
-                media.rating?.let { RatingBadge(it) }
-            }
-
             Text(
                 text = media.alias ?: media.name,
                 style = MaterialTheme.typography.titleMedium,
@@ -90,6 +86,15 @@ fun MediaCard(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                StatusBadge(statusStyle)
+
+                media.rating?.let { RatingBadge(it) }
+            }
         }
     }
 }
@@ -103,17 +108,19 @@ private fun RowScope.BadgeContainer(
 ) {
     Surface(
         modifier = modifier
-            .height(36.dp)
+            .height(32.dp)
             .border(
                 1.dp,
                 borderColor,
-                RoundedCornerShape(12.dp)
+                RoundedCornerShape(BadgeCornerRadius)
             ),
         color = color,
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(BadgeCornerRadius)
     ) {
         Row(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 8.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
             content = content

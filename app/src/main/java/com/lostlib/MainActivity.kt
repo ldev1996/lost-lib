@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
                                 .weight(1f)
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                            // verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             items(mediaItems) { media ->
                                 MediaCard(media = media)
