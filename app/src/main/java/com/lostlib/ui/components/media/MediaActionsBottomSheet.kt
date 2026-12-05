@@ -3,6 +3,7 @@ package com.lostlib.ui.components.media
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -11,6 +12,7 @@ import androidx.compose.material3.*
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
+import androidx.compose.ui.text.input.KeyboardCapitalization
 
 import com.lostlib.domain.model.*
 import com.lostlib.ui.extensions.*
@@ -52,6 +54,25 @@ fun MediaActionsBottomSheet(
                     horizontal = 16.dp,
                     vertical = 8.dp
                 )
+            )
+
+            OutlinedTextField(
+                value = editedMedia.alias.orEmpty(),
+                onValueChange = { value ->
+                    editedMedia = editedMedia.copy(
+                        alias = value.ifBlank { null }
+                    )
+                },
+                label = {
+                    Text("Alias")
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
             )
 
             ListItem(
