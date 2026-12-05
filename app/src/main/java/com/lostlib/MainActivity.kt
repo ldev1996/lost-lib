@@ -1,14 +1,17 @@
 package com.lostlib
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.ui.Modifier
+import android.os.*
+
+import androidx.activity.*
+import androidx.activity.compose.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.material3.*
+import androidx.compose.ui.*
+import androidx.compose.ui.unit.*
+
+import com.lostlib.domain.model.*
+import com.lostlib.ui.components.*
 
 class MainActivity : ComponentActivity() {
 
@@ -18,11 +21,40 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface {
-                    Column(
-                        modifier = Modifier.safeDrawingPadding()
+                    val frieren = Media(
+                        kind = MediaKind.ANIME,
+                        name = "Sousou no Frieren",
+                        coverUrl = "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg",
+                        rating = 5
+                    )
+
+                    val bocchi = Media(
+                        kind = MediaKind.ANIME,
+                        name = "Bocchi the Rock!",
+                        coverUrl = "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx130003-HTDmeL4RGeJ4.png",
+                        rating = 4,
+                        alias = "Guitar Hero (Bocchi)"
+                    )
+
+                    val mediaItems = listOf(frieren, bocchi)
+
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .safeDrawingPadding()
+                            .padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Text("Lost Lib")
-                        Text("Hello, world!")
+                        item {
+                            Text(
+                                text = "Lost Lib",
+                                style = MaterialTheme.typography.headlineMedium
+                            )
+                        }
+
+                        items(mediaItems) { media ->
+                            MediaCard(media = media)
+                        }
                     }
                 }
             }
