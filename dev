@@ -9,7 +9,8 @@ IMAGE="localhost/lost-lib-android:1"
 
 mkdir -p \
     "$CACHE_DIR/android-sdk" \
-    "$CACHE_DIR/gradle"
+    "$CACHE_DIR/gradle" \
+    "$CACHE_DIR/android-config"
 
 exec podman run --rm -it \
     --userns=keep-id \
@@ -19,6 +20,7 @@ exec podman run --rm -it \
     -e GRADLE_USER_HOME=/gradle-cache \
     -v "$PROJECT_DIR:/workspace:Z" \
     -v "$CACHE_DIR/android-sdk:/opt/android-sdk:Z" \
+    -v "$CACHE_DIR/android-config:/home/gradle/.android:Z" \
     -v "$CACHE_DIR/gradle:/gradle-cache:Z" \
     -w /workspace \
     "$IMAGE" \
