@@ -19,24 +19,11 @@ import androidx.compose.runtime.*
 import coil3.compose.*
 
 import com.lostlib.domain.model.*
+import com.lostlib.ui.extensions.*
 
 private val CardCornerRadius = 12.dp
 private val BadgeInset = 4.dp
 private val BadgeCornerRadius = CardCornerRadius - BadgeInset
-
-private data class StatusStyle(
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
-    val color: Color,
-    val label: String
-)
-
-private fun MediaStatus.toStyle(): StatusStyle =
-    when (this) {
-        MediaStatus.PLANNED -> StatusStyle(Icons.Default.Schedule, Color.White, "Planned")
-        MediaStatus.IN_PROGRESS -> StatusStyle(Icons.Default.PlayCircle, Color(0xFF2196F3), "In progress")
-        MediaStatus.COMPLETED -> StatusStyle(Icons.Default.CheckCircle, Color(0xFF4CAF50), "Completed")
-        MediaStatus.DROPPED -> StatusStyle(Icons.Default.Close, Color(0xFFF44336), "Dropped")
-    }
 
 @Composable
 fun MediaCard(
@@ -44,8 +31,6 @@ fun MediaCard(
     modifier: Modifier = Modifier,
     onLongPress: () -> Unit
 ) {
-    val statusStyle = media.status.toStyle()
-
     Box(
         modifier = modifier
             .combinedClickable(
@@ -96,7 +81,7 @@ fun MediaCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                StatusBadge(statusStyle)
+                StatusBadge(media.status)
 
                 media.rating?.let { RatingBadge(it) }
             }
@@ -152,21 +137,21 @@ private fun BoxScope.CardGradient() {
 }
 
 @Composable
-private fun RowScope.StatusBadge(style: StatusStyle) {
+private fun RowScope.StatusBadge(status: MediaStatus) {
     BadgeContainer(
         modifier = Modifier.weight(1f),
-        color = style.color.copy(alpha = 0.2f),
-        borderColor = style.color.copy(alpha = 0.7f)
+        color = status.displayColor.copy(alpha = 0.2f),
+        borderColor = status.displayColor.copy(alpha = 0.7f)
     ) {
         Icon(
-            imageVector = style.icon,
+            imageVector = status.displayIcon,
             contentDescription = null,
-            tint = style.color,
+            tint = status.displayColor,
             modifier = Modifier.size(16.dp)
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            text = style.label,
+            text = status.displayName,
             color = Color.White,
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1
