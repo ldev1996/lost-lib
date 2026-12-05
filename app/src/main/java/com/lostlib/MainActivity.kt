@@ -14,10 +14,12 @@ import androidx.compose.ui.*
 import androidx.compose.ui.unit.*
 
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 
 import com.lostlib.data.repository.*
 import com.lostlib.domain.model.*
 import com.lostlib.ui.components.*
+import com.lostlib.ui.components.media.*
 import com.lostlib.ui.components.import.ImportMediaDialog
 
 import com.lostlib.data.provider.ProviderRegistry
@@ -63,6 +65,11 @@ class MainActivity : ComponentActivity() {
                     mutableStateOf(false)
                 }
 
+                var selectedMedia by remember {
+                    mutableStateOf<Media?>(null)
+                }
+                val scope = rememberCoroutineScope()
+
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -82,11 +89,15 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            // verticalArrangement = Arrangement.spacedBy(16.dp)
+                                .padding(horizontal = 16.dp)
                         ) {
                             items(mediaItems) { media ->
-                                MediaCard(media = media)
+                                MediaCard(
+                                    media = media,
+                                    onLongPress = {
+                                        selectedMedia = media
+                                    }
+                                )
                             }
                         }
                     }
@@ -99,6 +110,21 @@ class MainActivity : ComponentActivity() {
                             },
                             onImport = { media ->
                                 mediaRepository.insert(media)
+                            }
+                        )
+                    }
+
+                    selectedMedia?.let { media ->
+                        MediaActionsBottomSheet(
+                            media = media,
+                            onDismiss = {
+                                selectedMedia = null
+                            },
+                            onDelete = {
+                                scope.launch {
+                                    mediaRepository.delete(media)
+                                    selectedMedia = null
+                                }
                             }
                         )
                     }

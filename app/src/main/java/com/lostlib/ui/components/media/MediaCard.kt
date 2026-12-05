@@ -1,4 +1,4 @@
-package com.lostlib.ui.components
+package com.lostlib.ui.components.media
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -41,12 +41,17 @@ private fun MediaStatus.toStyle(): StatusStyle =
 @Composable
 fun MediaCard(
     media: Media,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLongPress: () -> Unit
 ) {
     val statusStyle = media.status.toStyle()
 
     Box(
         modifier = modifier
+            .combinedClickable(
+                onClick = {},
+                onLongClick = onLongPress
+            )
             .fillMaxWidth()
             .padding(top = 12.dp)
             .aspectRatio(2f / 3f)
