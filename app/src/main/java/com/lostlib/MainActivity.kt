@@ -120,6 +120,18 @@ class MainActivity : ComponentActivity() {
                             onDismiss = {
                                 selectedMedia = null
                             },
+                            onUpdateStatus = { status ->
+                                scope.launch {
+                                    mediaRepository.update(media.copy(status = status))
+                                    selectedMedia = null
+                                }
+                            },
+                            onUpdateRating = { rating ->
+                                scope.launch {
+                                    mediaRepository.update(media.copy(rating = rating))
+                                    selectedMedia = null
+                                }
+                            },
                             onDelete = {
                                 scope.launch {
                                     mediaRepository.delete(media)
