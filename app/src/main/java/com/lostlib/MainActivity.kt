@@ -6,6 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.Modifier
 
 class MainActivity : ComponentActivity() {
 
@@ -15,8 +18,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface {
-                    Text("Lost Lib")
-                    Text("Hello, world!")
+                    Column(
+                        modifier = Modifier.safeDrawingPadding()
+                    ) {
+                        Text("Lost Lib")
+                        Text("Hello, world!")
+                    }
                 }
             }
         }
