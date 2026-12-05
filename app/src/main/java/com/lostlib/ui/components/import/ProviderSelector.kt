@@ -31,7 +31,9 @@ fun ProviderSelector(
             enabled = enabled
         ) {
             Text(
-                text = selectedProvider?.name ?: "Select provider",
+                text = selectedProvider?.let {
+                    "${it.name} (${it.kind})"
+                } ?: "Select provider",
                 modifier = Modifier.weight(1f)
             )
             Text("▾")

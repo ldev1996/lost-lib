@@ -24,6 +24,7 @@ import com.lostlib.ui.components.import.ImportMediaDialog
 
 import com.lostlib.data.provider.ProviderRegistry
 import com.lostlib.data.provider.anilist.AniListAnimeProvider
+import com.lostlib.data.provider.anilist.AniListMangaProvider
 
 class MainActivity : ComponentActivity() {
 
@@ -35,6 +36,7 @@ class MainActivity : ComponentActivity() {
 
         val providerRegistry = ProviderRegistry().apply {
             register(AniListAnimeProvider())
+            register(AniListMangaProvider())
         }
 
         window.statusBarColor = Color.TRANSPARENT
