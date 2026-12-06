@@ -66,15 +66,15 @@ class RoomMediaRepository(
             args.addAll(values.map { it.name })
         }
 
-        if (filter.ratings.isNotEmpty() || filter.unrated) {
+        if (ratings.isNotEmpty() || unrated) {
             val ratingConditions = mutableListOf<String>()
 
-            if (filter.ratings.isNotEmpty()) {
-                ratingConditions += "rating IN (${filter.ratings.joinToString(",") { "?" }})"
-                args.addAll(filter.ratings.sorted())
+            if (ratings.isNotEmpty()) {
+                ratingConditions += "rating IN (${ratings.joinToString(",") { "?" }})"
+                args.addAll(ratings.sorted())
             }
 
-            if (filter.unrated) {
+            if (unrated) {
                 ratingConditions += "rating IS NULL"
             }
 
