@@ -53,12 +53,16 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(
                 colorScheme = darkColorScheme()
             ) {
+                var mediaFilter by remember {
+                    mutableStateOf(MediaFilter())
+                }
 
                 val mediaItems by produceState(
                     initialValue = emptyList<Media>(),
-                    mediaRepository
+                    mediaRepository,
+                    mediaFilter
                 ) {
-                    mediaRepository.getAll().collect {
+                    mediaRepository.search(mediaFilter).collect {
                         value = it
                     }
                 }
@@ -84,6 +88,13 @@ class MainActivity : ComponentActivity() {
                         LibraryHeader(
                             onImportClick = {
                                 showImportDialog = true
+                            }
+                        )
+
+                        MediaFilterBar(
+                            filter = mediaFilter,
+                            onFilterChange = {
+                                mediaFilter = it
                             }
                         )
 
