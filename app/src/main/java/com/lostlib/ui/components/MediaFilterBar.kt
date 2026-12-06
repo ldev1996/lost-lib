@@ -23,7 +23,8 @@ fun MediaFilterBar(
         filter.query.isNotBlank() ||
                 filter.kinds.isNotEmpty() ||
                 filter.statuses.isNotEmpty() ||
-                filter.ratings.isNotEmpty()
+                filter.ratings.isNotEmpty() ||
+                filter.unrated
 
     Column(
         modifier = Modifier
@@ -93,6 +94,13 @@ fun MediaFilterBar(
                     },
                     label = {
                         Text(status.displayName)
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = status.displayIcon,
+                            contentDescription = null,
+                            tint = status.displayColor
+                        )
                     }
                 )
             }

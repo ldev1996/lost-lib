@@ -10,7 +10,9 @@ enum class MediaStatus {
     PLANNED,
     IN_PROGRESS,
     COMPLETED,
-    DROPPED
+    DROPPED,
+    ON_HOLD,
+    WAITING
 }
 
 data class Media(
