@@ -1,49 +1,107 @@
 package com.lostlib
 
-import android.os.*
-import androidx.activity.*
-import androidx.activity.compose.*
-import androidx.core.view.WindowCompat
 import android.graphics.Color
-import androidx.compose.material3.*
+import android.os.Bundle
 
-import com.lostlib.ui.pages.*
-import com.lostlib.data.repository.*
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.core.view.WindowCompat
+
 import com.lostlib.data.provider.ProviderRegistry
 import com.lostlib.data.provider.anilist.AniListAnimeProvider
 import com.lostlib.data.provider.anilist.AniListMangaProvider
+import com.lostlib.data.repository.RepositoryProvider
+import com.lostlib.domain.repository.MediaRepository
+import com.lostlib.ui.pages.*
+
+enum class AppPage {
+    LIBRARY,
+    SETTINGS
+}
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        configureSystemBars()
+
         val mediaRepository = RepositoryProvider
             .getMediaRepository(this)
 
-        val providerRegistry = ProviderRegistry().apply {
-            register(AniListAnimeProvider())
-            register(AniListMangaProvider())
-        }
+        val providerRegistry = createProviderRegistry()
 
+        setContent {
+            LostLibApp(
+                mediaRepository = mediaRepository,
+                providerRegistry = providerRegistry
+            )
+        }
+    }
+
+    private fun configureSystemBars() {
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        WindowCompat.getInsetsController(window, window.decorView).apply {
+        WindowCompat.getInsetsController(
+            window,
+            window.decorView
+        ).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
         }
+    }
 
-        setContent {
-            MaterialTheme(
-                colorScheme = darkColorScheme()
+    private fun createProviderRegistry(): ProviderRegistry {
+        return ProviderRegistry().apply {
+            register(AniListAnimeProvider())
+            register(AniListMangaProvider())
+        }
+    }
+}
+
+@Composable
+private fun LostLibApp(
+    mediaRepository: MediaRepository,
+    providerRegistry: ProviderRegistry
+) {
+    var currentPage by remember {
+        mutableStateOf(AppPage.LIBRARY)
+    }
+
+    MaterialTheme(
+        colorScheme = darkColorScheme()
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
             ) {
-                LibraryPage(
-                    mediaRepository = mediaRepository,
-                    providerRegistry = providerRegistry
-                )
+                when (currentPage) {
+                    AppPage.LIBRARY -> LibraryPage(
+                        mediaRepository = mediaRepository,
+                        providerRegistry = providerRegistry,
+                        onSettingsClick = {
+                            currentPage = AppPage.SETTINGS
+                        }
+                    )
+
+                    AppPage.SETTINGS -> SettingsPage(
+                        onBack = {
+                            currentPage = AppPage.LIBRARY
+                        }
+                    )
+                }
             }
         }
     }
