@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import com.lostlib.domain.model.MediaKind
 import com.lostlib.domain.provider.MediaProvider
 
 @Composable
@@ -15,14 +14,6 @@ fun ProviderSelector(
     onProviderSelected: (MediaProvider) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-
-    val groupedProviders = remember(providers) {
-        MediaKind.entries.mapNotNull { kind ->
-            providers.filter { it.kind == kind }
-                .takeIf { it.isNotEmpty() }
-                ?.let { kind to it }
-        }
-    }
 
     Box {
         OutlinedButton(
@@ -43,28 +34,16 @@ fun ProviderSelector(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
-            groupedProviders.forEach { (kind, kindProviders) ->
+            providers.forEach { provider ->
                 DropdownMenuItem(
                     text = {
-                        Text(
-                            kind.name,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Text("${provider.name} (${provider.kind})")
                     },
-                    onClick = {},
-                    enabled = false
+                    onClick = {
+                        expanded = false
+                        onProviderSelected(provider)
+                    }
                 )
-
-                kindProviders.forEach { provider ->
-                    DropdownMenuItem(
-                        text = { Text(provider.name) },
-                        onClick = {
-                            expanded = false
-                            onProviderSelected(provider)
-                        }
-                    )
-                }
             }
         }
     }
