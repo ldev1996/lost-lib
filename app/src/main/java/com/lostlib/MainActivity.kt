@@ -14,9 +14,15 @@ import androidx.core.view.WindowCompat
 import com.lostlib.data.provider.ProviderRegistry
 import com.lostlib.data.provider.anilist.AniListAnimeProvider
 import com.lostlib.data.provider.anilist.AniListMangaProvider
+import com.lostlib.data.provider.igdb.IGDBGameProvider
+
 import com.lostlib.data.repository.RepositoryProvider
 import com.lostlib.domain.repository.MediaRepository
 import com.lostlib.ui.pages.*
+
+import com.lostlib.data.settings.SettingsRepositoryProvider
+import com.lostlib.domain.settings.AppSettingsRepository
+import com.lostlib.domain.settings.AppSettings
 
 enum class AppPage {
     LIBRARY,
@@ -33,12 +39,13 @@ class MainActivity : ComponentActivity() {
         val mediaRepository = RepositoryProvider
             .getMediaRepository(this)
 
-        val providerRegistry = createProviderRegistry()
+        val settingsRepository = SettingsRepositoryProvider
+            .getSettingsRepository(this)
 
         setContent {
             LostLibApp(
                 mediaRepository = mediaRepository,
-                providerRegistry = providerRegistry
+                settingsRepository = settingsRepository
             )
         }
     }
@@ -69,8 +76,29 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun LostLibApp(
     mediaRepository: MediaRepository,
-    providerRegistry: ProviderRegistry
+    settingsRepository: AppSettingsRepository
 ) {
+    val settings by settingsRepository
+        .observeSettings()
+        .collectAsState(initial = AppSettings())
+
+    val providerRegistry = remember(
+        settings.igdbClientId,
+        settings.hasIgdbClientSecret
+    ) {
+        ProviderRegistry().apply {
+            register(AniListAnimeProvider())
+            register(AniListMangaProvider())
+
+            if (
+                settings.igdbClientId.isNotBlank() &&
+                settings.hasIgdbClientSecret
+            ) {
+                register(IGDBGameProvider(settingsRepository))
+            }
+        }
+    }
+
     var currentPage by remember {
         mutableStateOf(AppPage.LIBRARY)
     }
@@ -97,6 +125,7 @@ private fun LostLibApp(
                     )
 
                     AppPage.SETTINGS -> SettingsPage(
+                        settingsRepository = settingsRepository,
                         onBack = {
                             currentPage = AppPage.LIBRARY
                         }
